@@ -48,5 +48,6 @@ export interface ReportArtifacts {
 export interface InvestigationResult {
   metadata: ReportMetadata;
   analysis: AnalyzeResponse;
+  pipelineDecision?: { status: 'PASS' | 'FAIL'; reasons: string[] };
   artifacts?: ReportArtifacts;
 }

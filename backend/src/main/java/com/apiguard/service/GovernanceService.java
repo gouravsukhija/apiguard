@@ -5,8 +5,6 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.parameters.Parameter;
-import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -17,8 +15,7 @@ import java.util.Map;
 @Service
 public class GovernanceService {
 
-    public List<GovernanceIssueDto> analyze(String newSpec) {
-        OpenAPI api = parse(newSpec);
+    public List<GovernanceIssueDto> analyze(OpenAPI api) {
         List<GovernanceIssueDto> issues = new ArrayList<>();
 
         if (api.getPaths() == null) return issues;
@@ -53,12 +50,6 @@ public class GovernanceService {
         }
 
         return issues;
-    }
-
-    private OpenAPI parse(String spec) {
-        ParseOptions options = new ParseOptions();
-        options.setResolve(false);
-        return new OpenAPIV3Parser().readContents(spec, null, options).getOpenAPI();
     }
 
     private Map<String, Operation> extractOperations(PathItem pathItem) {

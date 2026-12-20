@@ -28,10 +28,10 @@ export default function SourceDiffPage() {
 
   useEffect(() => {
     try {
-      setOldSpec(localStorage.getItem('apiguard_old_spec') ?? '');
-      setNewSpec(localStorage.getItem('apiguard_new_spec') ?? '');
+      setOldSpec(sessionStorage.getItem('apiguard_old_spec') ?? '');
+      setNewSpec(sessionStorage.getItem('apiguard_new_spec') ?? '');
     } catch {
-      // localStorage unavailable in some environments
+      // sessionStorage unavailable in some environments
     }
   }, []);
 

@@ -230,6 +230,9 @@ public class RequestResponseAnalysisServiceImpl implements RequestResponseAnalys
             return names;
         }
 
+        if (schema.getProperties() != null) {
+            for (Object child : schema.getProperties().values()) names.addAll(resolveSchemaNames((Schema) child));
+        }
         List<Schema> allOf = schema.getAllOf();
         if (allOf != null) for (Schema s : allOf) names.addAll(resolveSchemaNames(s));
 
@@ -244,8 +247,10 @@ public class RequestResponseAnalysisServiceImpl implements RequestResponseAnalys
 
     private String extractSchemaNameFromRef(String ref) {
         if (ref == null) return null;
-        int lastSlash = ref.lastIndexOf('/');
-        return lastSlash >= 0 ? ref.substring(lastSlash + 1) : null;
+        String prefix = "#/components/schemas/";
+        if (!ref.startsWith(prefix)) return null;
+        String name = ref.substring(prefix.length());
+        return name.contains("/") ? null : name.replace("~1", "/").replace("~0", "~");
     }
 
     private Map<String, Operation> extractOperations(PathItem pathItem) {

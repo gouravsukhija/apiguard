@@ -6,15 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint app components lib scripts services",
     "report": "tsx --tsconfig scripts/tsconfig.json scripts/generate-report.tsx"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "lucide-react": "^1.17.0",
-    "next": "^15.1.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -23,10 +23,18 @@
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.0",
     "eslint": "^9",
-    "eslint-config-next": "^15.1.0",
-    "postcss": "^8.4.0",
+    "eslint-config-next": "^15.5.31",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.0",
     "tsx": "^4.19.0",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    }
   }
 }

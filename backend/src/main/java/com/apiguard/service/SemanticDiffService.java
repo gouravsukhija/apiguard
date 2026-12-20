@@ -5,9 +5,6 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.parameters.Parameter;
-import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -20,10 +17,7 @@ import java.util.stream.Collectors;
 @Service
 public class SemanticDiffService {
 
-    public List<SemanticDiffDto> computeDiff(String oldSpec, String newSpec) {
-        OpenAPI oldApi = parse(oldSpec);
-        OpenAPI newApi = parse(newSpec);
-
+    public List<SemanticDiffDto> computeDiff(OpenAPI oldApi, OpenAPI newApi) {
         Map<String, PathItem> oldPaths = extractPaths(oldApi);
         Map<String, PathItem> newPaths = extractPaths(newApi);
 
@@ -34,22 +28,6 @@ public class SemanticDiffService {
         diffs.addAll(detectOperationChanges(oldPaths, newPaths));
 
         return diffs;
-    }
-
-    private OpenAPI parse(String spec) {
-        ParseOptions options = new ParseOptions();
-        options.setResolve(false);
-
-        SwaggerParseResult result = new OpenAPIV3Parser().readContents(spec, null, options);
-
-        if (result == null || result.getOpenAPI() == null) {
-            String messages = (result != null && result.getMessages() != null)
-                    ? String.join("; ", result.getMessages())
-                    : "no details available";
-            throw new IllegalArgumentException("Failed to parse OpenAPI spec: " + messages);
-        }
-
-        return result.getOpenAPI();
     }
 
     private Map<String, PathItem> extractPaths(OpenAPI api) {

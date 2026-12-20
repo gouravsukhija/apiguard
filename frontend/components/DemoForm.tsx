@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { sampleScenarios, type SampleScenario } from '@/data/sampleScenarios';
+import { sampleScenarios } from '@/data/sampleScenarios';
 
 interface DemoFormProps {
   onAnalyze: (oldSpec: string, newSpec: string) => void;

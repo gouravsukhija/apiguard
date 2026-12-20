@@ -1,5 +1,6 @@
 import type { InvestigationResult } from '@/types/report';
 import { enrichImpacts } from '@/lib/enrichImpacts';
+import SuggestionsPanel from './SuggestionsPanel';
 import DeploymentBanner from './DeploymentBanner';
 import EndpointImpactPanel from './EndpointImpactPanel';
 import SchemaChangesPanel from './SchemaChangesPanel';
@@ -31,7 +32,7 @@ export default function InvestigationReport({ result }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {/* 1. Can I deploy? */}
-      <DeploymentBanner result={analysis} />
+      <DeploymentBanner result={analysis} decision={result.pipelineDecision} />
 
       {/* 2. Which endpoints are affected? */}
       <EndpointImpactPanel endpointImpacts={enrichedImpacts} />
@@ -47,6 +48,7 @@ export default function InvestigationReport({ result }: Props) {
 
       {/* 5. Overall summary */}
       <ComparisonSummary result={analysis} />
+      <SuggestionsPanel suggestions={analysis.suggestions} />
 
       {/* 6. Raw specification diff — only when specs are available in artifacts */}
       {hasSourceDiff && (

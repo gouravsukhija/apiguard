@@ -16,7 +16,7 @@
  *   --output  Output HTML path (default: apiguard-report.html relative to CWD)
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { statSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -80,7 +80,28 @@ interface CiCdDto {
   markdownSummary: string;
 }
 
-const ciResult: CiCdDto = JSON.parse(readFileSync(jsonPath, 'utf-8'));
+function readBounded(file: string, maxBytes: number): string {
+  if (!statSync(file).isFile() || statSync(file).size > maxBytes) throw new Error('Invalid or oversized input.');
+  return readFileSync(file, 'utf-8');
+}
+
+if (!!oldSpecArg !== !!newSpecArg) throw new Error('Supply both source files or neither.');
+const ciResult: CiCdDto = JSON.parse(readBounded(jsonPath, 32 * 1024 * 1024));
+const { pipelineDecision: gate, analysisSummary: totals, analyzeResponse: data } = ciResult;
+if (!gate || !['PASS', 'FAIL'].includes(gate.status) || !Array.isArray(gate.reasons)
+    || !gate.reasons.every((reason) => typeof reason === 'string')
+    || !totals || !data || !['LOW', 'HIGH'].includes(totals.overallRiskLevel)
+    || totals.breakingChangeCount !== data.breakingChanges.length
+    || totals.governanceIssueCount !== data.governanceIssues.length
+    || totals.endpointImpactCount !== data.endpointImpacts.length
+    || totals.suggestionCount !== data.suggestions.length
+    || totals.highRiskEndpointCount !== data.endpointImpacts.filter(ep => ep.riskLevel === 'HIGH').length
+    || totals.overallRiskLevel !== data.riskSummary.riskLevel
+    || totals.breakingChangeCount !== data.riskSummary.breakingChangeCount
+    || totals.governanceIssueCount !== data.riskSummary.governanceIssueCount
+    || (gate.status === 'FAIL') !== (totals.breakingChangeCount > 0 || totals.highRiskEndpointCount > 0 || totals.overallRiskLevel === 'HIGH')) {
+  throw new Error('Invalid or inconsistent APIGuard result.');
+}
 
 const result: InvestigationResult = {
   metadata: {
@@ -89,11 +110,12 @@ const result: InvestigationResult = {
     reportVersion: '1',
   },
   analysis: ciResult.analyzeResponse,
+  pipelineDecision: gate,
   artifacts:
     oldSpecArg && newSpecArg
       ? {
-          oldSpec: readFileSync(resolve(oldSpecArg), 'utf-8'),
-          newSpec: readFileSync(resolve(newSpecArg), 'utf-8'),
+          oldSpec: readBounded(resolve(oldSpecArg), 2 * 1024 * 1024),
+          newSpec: readBounded(resolve(newSpecArg), 2 * 1024 * 1024),
         }
       : undefined,
 };
@@ -125,7 +147,7 @@ async function main() {
   // Pass `from` pointing inside frontendRoot so tailwindcss walks up and finds
   // frontend/tailwind.config.ts automatically — no inline config needed.
   const cssResult = await postcss([
-    tailwindcss as any,
+    tailwindcss(),
     autoprefixer,
   ]).process('@tailwind base;\n@tailwind components;\n@tailwind utilities;', {
     from: resolve(frontendRoot, '_report.css'),
@@ -147,6 +169,7 @@ async function main() {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APIGuard Report — ${decision}</title>
@@ -163,13 +186,13 @@ ${cssResult.css}
 <body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white min-h-screen">
   <nav class="bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between">
     <span class="text-sm font-bold tracking-tight">APIGuard</span>
-    <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">API Evolution Intelligence</span>
+    <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">API Change Intelligence</span>
     <span class="text-xs text-gray-400 dark:text-gray-500">${escapeHtml(generatedAt)}</span>
   </nav>
   <main class="max-w-5xl mx-auto px-6 py-8 flex flex-col gap-6">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">API Evolution Analysis</h1>
+        <h1 class="text-xl font-bold tracking-tight">API Change Analysis</h1>
         <p class="mt-1 text-gray-500 dark:text-gray-400 text-sm">${summary}</p>
       </div>
       <span class="flex-shrink-0 inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold ${badgeClass}">
@@ -208,7 +231,7 @@ ${cssResult.css}
 </html>`;
 
   mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, html, 'utf-8');
+  writeFileSync(outputPath, html, { encoding: 'utf-8', flag: 'wx' });
   process.stdout.write(`Report written to: ${outputPath}\n`);
 }
 

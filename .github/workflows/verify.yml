@@ -1,0 +1,78 @@
+name: Verify APIGuard
+on:
+  push:
+    branches: [main, 'release-check/**']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history for secrets
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --log-opts=--all "$GITHUB_WORKSPACE"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -ntp -f backend/pom.xml verify
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Verify frontend and report
+        working-directory: frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm audit --audit-level=high
+          npm audit --prefix ../backend/report-runtime --audit-level=high
+          npm run lint
+          npm run build
+          node scripts/test-report.mjs
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SCANNER: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -f backend/Dockerfile -t apiguard:ci .
+      - name: Check PASS, FAIL, error and standalone report
+        run: |
+          docker run --rm --network none -v "$PWD/backend/specs:/in:ro" apiguard:ci analyze --old /in/pass-old.yaml --new /in/pass-new.yaml
+          code=0
+          docker run --rm --network none apiguard:ci analyze --old /missing --new /missing || code=$?
+          test "$code" = 2
+          OLD_SPEC=specs/ecommerce-v1.yaml NEW_SPEC=specs/ecommerce-v1.1.yaml bash .github/scripts/compare.sh
+          jq -e '.pipelineDecision.status == "FAIL" and .analysisSummary.breakingChangeCount > 0' "$RUNNER_TEMP/apiguard-output/result.json"
+          grep -q 'Deployment Blocked' "$RUNNER_TEMP/apiguard-output/report.html"
+      - name: Create image inventory
+        run: |
+          docker save apiguard:ci -o "$RUNNER_TEMP/image.tar"
+          docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" "$SCANNER" image --input /image.tar --format cyclonedx > "$RUNNER_TEMP/sbom.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: image-inventory
+          path: ${{ runner.temp }}/sbom.cdx.json
+          retention-days: 7
+      - name: Scan runtime including packaged Java dependencies
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" "$SCANNER" image --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1

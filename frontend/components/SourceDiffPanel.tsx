@@ -1,5 +1,7 @@
 'use client';
 
+import { useStaticReport } from '@/lib/staticReportContext';
+
 import { lazy, Suspense, useState, useEffect } from 'react';
 
 // React.lazy + Suspense is portable across any React 18+ host (Next.js, Vite, VS Code WebView).
@@ -54,7 +56,8 @@ interface Props {
 }
 
 export default function SourceDiffPanel({ oldSpec, newSpec }: Props) {
-  const [open, setOpen] = useState(false);
+  const isStatic = useStaticReport();
+  const [open, setOpen] = useState(isStatic);
   const theme = useSystemTheme();
 
   const oldVersion = extractVersion(oldSpec);
@@ -95,7 +98,7 @@ export default function SourceDiffPanel({ oldSpec, newSpec }: Props) {
         </svg>
       </button>
 
-      {open && (
+      {isStatic ? <RawDiffFallback oldSpec={oldSpec} newSpec={newSpec} /> : open && (
         <Suspense fallback={<RawDiffFallback oldSpec={oldSpec} newSpec={newSpec} />}>
           <MonacoDiffEditor
             height={520}

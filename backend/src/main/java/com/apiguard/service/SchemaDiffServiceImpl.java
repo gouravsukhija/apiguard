@@ -3,9 +3,6 @@ package com.apiguard.service;
 import com.apiguard.dto.SchemaDiffDto;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,10 +18,7 @@ import java.util.stream.Collectors;
 public class SchemaDiffServiceImpl implements SchemaDiffService {
 
     @Override
-    public List<SchemaDiffDto> computeSchemaDiff(String oldSpec, String newSpec) {
-        OpenAPI oldApi = parse(oldSpec);
-        OpenAPI newApi = parse(newSpec);
-
+    public List<SchemaDiffDto> computeSchemaDiff(OpenAPI oldApi, OpenAPI newApi) {
         Map<String, Schema> oldSchemas = extractSchemas(oldApi);
         Map<String, Schema> newSchemas = extractSchemas(newApi);
 
@@ -209,19 +203,6 @@ public class SchemaDiffServiceImpl implements SchemaDiffService {
     }
 
     // --- Parsing and extraction helpers ---
-
-    private OpenAPI parse(String spec) {
-        ParseOptions options = new ParseOptions();
-        options.setResolve(false);
-        SwaggerParseResult result = new OpenAPIV3Parser().readContents(spec, null, options);
-        if (result == null || result.getOpenAPI() == null) {
-            String messages = (result != null && result.getMessages() != null)
-                    ? String.join("; ", result.getMessages())
-                    : "no details available";
-            throw new IllegalArgumentException("Failed to parse OpenAPI spec: " + messages);
-        }
-        return result.getOpenAPI();
-    }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Map<String, Schema> extractSchemas(OpenAPI api) {

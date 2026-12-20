@@ -11,9 +11,6 @@ import com.apiguard.dto.SchemaDiffDto;
 import com.apiguard.dto.SemanticDiffDto;
 import com.apiguard.dto.SuggestionDto;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,17 +46,15 @@ public class AnalyzeService {
     }
 
     public AnalyzeResponse analyze(AnalyzeRequest request) {
-        OpenAPI oldApi = parseSpec(request.getOldSpec());
-        OpenAPI newApi = parseSpec(request.getNewSpec());
+        OpenAPI oldApi = SpecReader.parse(request.getOldSpec());
+        OpenAPI newApi = SpecReader.parse(request.getNewSpec());
 
-        List<SemanticDiffDto> changes = semanticDiffService.computeDiff(
-                request.getOldSpec(), request.getNewSpec());
-        List<SchemaDiffDto> schemaDiffs = schemaDiffService.computeSchemaDiff(
-                request.getOldSpec(), request.getNewSpec());
+        List<SemanticDiffDto> changes = semanticDiffService.computeDiff(oldApi, newApi);
+        List<SchemaDiffDto> schemaDiffs = schemaDiffService.computeSchemaDiff(oldApi, newApi);
         List<SchemaImpactDto> schemaImpacts = requestResponseAnalysisService.analyze(
                 oldApi, newApi, schemaDiffs);
         List<BreakingChangeDto> breakingChanges = breakingChangeService.classify(changes, schemaImpacts);
-        List<GovernanceIssueDto> governanceIssues = governanceService.analyze(request.getNewSpec());
+        List<GovernanceIssueDto> governanceIssues = governanceService.analyze(newApi);
         List<EndpointImpactDto> endpointImpacts = endpointImpactSummaryService.summarize(
                 schemaImpacts, breakingChanges, governanceIssues);
         RiskSummaryDto riskSummary = riskClassificationService.classify(breakingChanges, governanceIssues);
@@ -68,17 +63,5 @@ public class AnalyzeService {
 
         return new AnalyzeResponse(changes, schemaDiffs, schemaImpacts, endpointImpacts,
                 breakingChanges, governanceIssues, riskSummary, suggestions);
-    }
-
-    private OpenAPI parseSpec(String spec) {
-        ParseOptions options = new ParseOptions();
-        options.setResolve(false);
-        SwaggerParseResult result = new OpenAPIV3Parser().readContents(spec, null, options);
-        if (result == null || result.getOpenAPI() == null) {
-            String messages = result != null && result.getMessages() != null
-                    ? String.join("; ", result.getMessages()) : "no details available";
-            throw new IllegalArgumentException("Failed to parse OpenAPI spec: " + messages);
-        }
-        return result.getOpenAPI();
     }
 }

@@ -54,11 +54,10 @@ export default function DemoPage() {
       setStatus('success');
       setSpecsCollapsed(true);
 
-      // Also persist to localStorage so the standalone source-diff full-page
-      // view (/demo/source-diff) still works when opened in a new tab.
+      // Limit source comparison to this browser tab.
       try {
-        localStorage.setItem('apiguard_old_spec', oldSpec);
-        localStorage.setItem('apiguard_new_spec', newSpec);
+        sessionStorage.setItem('apiguard_old_spec', oldSpec);
+        sessionStorage.setItem('apiguard_new_spec', newSpec);
       } catch { /* storage unavailable */ }
     } catch (err) {
       setErrorMsg(userFriendlyError(err));
@@ -102,14 +101,12 @@ export default function DemoPage() {
           {status === 'success' && result && (
             <Link
               href="/demo/source-diff"
-              target="_blank"
-              rel="noopener noreferrer"
               className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path d="M5 2.5L2 7l3 4.5M9 2.5l3 4.5-3 4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              View Source Diff ↗
+              View Source Diff
             </Link>
           )}
         </div>

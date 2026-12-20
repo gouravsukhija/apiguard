@@ -34,10 +34,13 @@ function KpiCard({ value, label, accent = 'default' }: KpiCardProps) {
 
 interface Props {
   result: AnalyzeResponse;
+  decision?: { status: 'PASS' | 'FAIL'; reasons: string[] };
 }
 
-export default function DeploymentBanner({ result }: Props) {
-  const isBlocked = result.riskSummary.hasBreakingChanges || result.riskSummary.riskLevel === 'HIGH';
+export default function DeploymentBanner({ result, decision }: Props) {
+  const isBlocked = decision ? decision.status === 'FAIL' :
+    result.riskSummary.hasBreakingChanges || result.riskSummary.riskLevel === 'HIGH' ||
+    result.endpointImpacts.some((ep) => ep.riskLevel === 'HIGH');
   const epCount = result.endpointImpacts?.length ?? 0;
 
   return (
@@ -78,8 +81,8 @@ export default function DeploymentBanner({ result }: Props) {
               {isBlocked ? 'Deployment Blocked' : 'No blocking changes detected'}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
-              {isBlocked
-                ? `${result.riskSummary.breakingChangeCount} breaking change${result.riskSummary.breakingChangeCount !== 1 ? 's' : ''} must be resolved before deployment`
+              {decision?.reasons.length ? decision.reasons.join(' ? ') : isBlocked
+                ? 'Review the blocking findings before deployment.'
                 : 'The supported contract checks passed. Review changes outside their scope.'}
             </p>
           </div>

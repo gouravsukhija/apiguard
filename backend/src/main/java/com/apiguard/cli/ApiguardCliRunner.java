@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import com.apiguard.service.SpecReader;
 import java.nio.file.Path;
 
 @Component
@@ -42,10 +44,10 @@ public class ApiguardCliRunner {
             System.out.println(output);
 
             if (args.getSaveMarkdown() != null) {
-                Files.writeString(Path.of(args.getSaveMarkdown()), result.getMarkdownSummary());
+                Files.writeString(Path.of(args.getSaveMarkdown()), result.getMarkdownSummary(), StandardOpenOption.CREATE_NEW);
             }
             if (args.getSaveJson() != null) {
-                Files.writeString(Path.of(args.getSaveJson()), renderer.renderJson(result, objectMapper));
+                Files.writeString(Path.of(args.getSaveJson()), renderer.renderJson(result, objectMapper), StandardOpenOption.CREATE_NEW);
             }
 
             return "PASS".equals(result.getPipelineDecision().getStatus()) ? 0 : 1;
@@ -55,17 +57,20 @@ public class ApiguardCliRunner {
             printUsage();
             return 2;
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
+            System.err.println("Error: analysis or file I/O failed. Check inputs and use new output paths.");
             return 2;
         }
     }
 
     private String loadFile(String path) throws Exception {
         Path p = Path.of(path);
-        if (!Files.exists(p)) {
-            throw new IllegalArgumentException("File not found: " + path);
+        if (!Files.isRegularFile(p)) throw new IllegalArgumentException("Input must be an existing regular file.");
+        try (var input = Files.newInputStream(p)) {
+            byte[] data = input.readNBytes(SpecReader.MAX_BYTES + 1);
+            if (data.length > SpecReader.MAX_BYTES) throw new IllegalArgumentException("Specification exceeds 2 MiB.");
+            return java.nio.charset.StandardCharsets.UTF_8.newDecoder()
+                    .decode(java.nio.ByteBuffer.wrap(data)).toString();
         }
-        return Files.readString(p);
     }
 
     private void printUsage() {
