@@ -1,0 +1,74 @@
+# ========================
+# Build output
+# ========================
+target/
+build/
+out/
+.next/
+
+# ========================
+# Dependencies
+# ========================
+node_modules/
+
+# ========================
+# Maven
+# ========================
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**
+!**/src/test/**
+
+# ========================
+# Next.js generated
+# ========================
+next-env.d.ts
+*.tsbuildinfo
+
+# ========================
+# IDE - IntelliJ
+# ========================
+.idea/
+*.iml
+
+# ========================
+# IDE - Eclipse
+# ========================
+.classpath
+.project
+.settings/
+
+# ========================
+# IDE - VS Code
+# ========================
+.vscode/
+
+# ========================
+# OS files
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
+
+# ========================
+# Environment files
+# ========================
+.env
+.env.*
+.env.local
+.env*.local
+
+# ========================
+# Temporary files
+# ========================
+*.tmp
+*.swp
+
+# Private tooling and local analysis output
+.claude/settings.local.json
+/analysis.json
+/report*.html
+/apiguard-output/

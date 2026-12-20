@@ -1,0 +1,142 @@
+name: API Change Analysis
+
+# Runs when spec files change in a PR, or manually for any two spec paths.
+# Customers can copy this workflow and point --old / --new at their own spec files.
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      old_spec:
+        description: 'Relative path to the old OpenAPI spec'
+        required: false
+        default: 'specs/ecommerce-v1.yaml'
+      new_spec:
+        description: 'Relative path to the new OpenAPI spec'
+        required: false
+        default: 'specs/ecommerce-v1.1.yaml'
+
+jobs:
+  analyze:
+    name: API Change Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # ── 1. Source ────────────────────────────────────────────────────────────
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── 2. Build the APIGuard Docker image ──────────────────────────────────
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build APIGuard image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: false
+          load: true
+          tags: apiguard:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # ── 3. Run the analysis ──────────────────────────────────────────────────
+      - name: Prepare output directory
+        run: mkdir -p apiguard-output && chmod 777 apiguard-output
+
+      - name: Run API analysis
+        id: analysis
+        # continue-on-error keeps the workflow alive when APIGuard exits 1 (FAIL)
+        # so we can still generate the report and upload it as an artifact.
+        # Exit code 2 (error) also continues; the quality gate step handles both.
+        continue-on-error: true
+        run: |
+          OLD_SPEC="${{ inputs.old_spec || 'specs/ecommerce-v1.yaml' }}"
+          NEW_SPEC="${{ inputs.new_spec || 'specs/ecommerce-v1.1.yaml' }}"
+          docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            apiguard:ci \
+            analyze \
+            --old /workspace/$OLD_SPEC \
+            --new /workspace/$NEW_SPEC \
+            --output json \
+            --save-json /workspace/apiguard-output/analysis.json
+
+      # ── 4. Generate the HTML report ──────────────────────────────────────────
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Generate HTML report
+        if: hashFiles('apiguard-output/analysis.json') != ''
+        working-directory: frontend
+        run: |
+          OLD_SPEC="${{ inputs.old_spec || 'specs/ecommerce-v1.yaml' }}"
+          NEW_SPEC="${{ inputs.new_spec || 'specs/ecommerce-v1.1.yaml' }}"
+          npm run report -- \
+            --json ${{ github.workspace }}/apiguard-output/analysis.json \
+            --old ${{ github.workspace }}/$OLD_SPEC \
+            --new ${{ github.workspace }}/$NEW_SPEC \
+            --output ${{ github.workspace }}/apiguard-output/report.html
+
+      # ── 5. Publish job summary ───────────────────────────────────────────────
+      - name: Publish job summary
+        if: hashFiles('apiguard-output/analysis.json') != ''
+        run: |
+          DECISION=$(jq -r '.pipelineDecision.status' apiguard-output/analysis.json)
+          SUMMARY=$(jq -r '.analysisSummary | "API risk: \(.overallRiskLevel) — \(.breakingChangeCount) breaking change(s), \(.governanceIssueCount) governance issue(s), \(.endpointImpactCount) endpoint(s) affected"' apiguard-output/analysis.json)
+          BREAKING=$(jq '.analysisSummary.breakingChangeCount // 0' apiguard-output/analysis.json)
+          GOVERNANCE=$(jq '.analysisSummary.governanceIssueCount // 0' apiguard-output/analysis.json)
+          ENDPOINTS=$(jq '.analysisSummary.endpointImpactCount // 0' apiguard-output/analysis.json)
+
+          if [ "$DECISION" = "PASS" ]; then
+            BADGE="🟢"
+          else
+            BADGE="🔴"
+          fi
+
+          cat >> $GITHUB_STEP_SUMMARY << EOF
+          # ${BADGE} API Change Analysis — ${DECISION}
+
+          **${SUMMARY}**
+
+          | Metric | Count |
+          |--------|------:|
+          | Breaking Changes | ${BREAKING} |
+          | Governance Issues | ${GOVERNANCE} |
+          | Affected Endpoints | ${ENDPOINTS} |
+
+          > Full interactive report is attached as a workflow artifact.
+          EOF
+
+      # ── 6. Upload artifacts ──────────────────────────────────────────────────
+      - name: Upload analysis artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apiguard-report-${{ github.run_number }}
+          path: apiguard-output/
+          retention-days: 30
+
+      # ── 7. Enforce quality gate ──────────────────────────────────────────────
+      - name: Enforce quality gate
+        run: |
+          if [ ! -f apiguard-output/analysis.json ]; then
+            echo "::error::APIGuard analysis did not produce output. Check the analysis step logs."
+            exit 1
+          fi
+          DECISION=$(jq -r '.pipelineDecision.status' apiguard-output/analysis.json)
+          if [ "$DECISION" = "FAIL" ]; then
+            echo "::error::APIGuard quality gate failed — breaking API changes detected. Download the report artifact for details."
+            exit 1
+          fi
+          echo "Quality gate passed — API changes are backward-compatible."

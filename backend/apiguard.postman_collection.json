@@ -1,0 +1,1039 @@
+{
+  "info": {
+    "name": "APIGuard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "APIGuard - API breaking change detection, schema diff analysis, request/response impact analysis, governance validation"
+  },
+  "item": [
+    {
+      "name": "Schema Diff",
+      "item": [
+        {
+          "name": "Schema - Field Added",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        email:\\n          type: string\"\n}"
+            },
+            "description": "Adds 'email' field to User schema — expect FIELD_ADDED at User.email in schemaDiffs."
+          }
+        },
+        {
+          "name": "Schema - Field Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        email:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\"\n}"
+            },
+            "description": "Removes 'email' field from User schema — expect FIELD_REMOVED at User.email in schemaDiffs."
+          }
+        },
+        {
+          "name": "Schema - Field Type Changed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        age:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        age:\\n          type: integer\"\n}"
+            },
+            "description": "Changes User.age from string to integer — expect FIELD_TYPE_CHANGED with oldType=string, newType=integer."
+          }
+        },
+        {
+          "name": "Schema - Field Required Changed (Optional to Required)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        email:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      required:\\n        - email\\n      properties:\\n        email:\\n          type: string\"\n}"
+            },
+            "description": "Makes User.email required — expect FIELD_REQUIRED_CHANGED at User.email."
+          }
+        },
+        {
+          "name": "Schema - Field Required Changed (Required to Optional)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Account:\\n      type: object\\n      required:\\n        - id\\n      properties:\\n        id:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Account:\\n      type: object\\n      properties:\\n        id:\\n          type: string\"\n}"
+            },
+            "description": "Makes Account.id optional — expect FIELD_REQUIRED_CHANGED at Account.id."
+          }
+        },
+        {
+          "name": "Schema - Enum Value Added",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        status:\\n          type: string\\n          enum:\\n            - PENDING\\n            - SHIPPED\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        status:\\n          type: string\\n          enum:\\n            - PENDING\\n            - SHIPPED\\n            - DELIVERED\"\n}"
+            },
+            "description": "Adds DELIVERED to Order.status enum — expect ENUM_VALUE_ADDED in schemaDiffs."
+          }
+        },
+        {
+          "name": "Schema - Enum Value Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        status:\\n          type: string\\n          enum:\\n            - PENDING\\n            - SHIPPED\\n            - CANCELLED\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        status:\\n          type: string\\n          enum:\\n            - PENDING\\n            - SHIPPED\"\n}"
+            },
+            "description": "Removes CANCELLED from Order.status enum — expect ENUM_VALUE_REMOVED in schemaDiffs."
+          }
+        },
+        {
+          "name": "Schema - Nested Object Property Added",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\\n            city:\\n              type: string\"\n}"
+            },
+            "description": "Adds 'city' inside User.address — expect OBJECT_PROPERTY_ADDED at User.address.city."
+          }
+        },
+        {
+          "name": "Schema - Nested Object Property Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\\n            zip:\\n              type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\"\n}"
+            },
+            "description": "Removes 'zip' from User.address — expect OBJECT_PROPERTY_REMOVED at User.address.zip."
+          }
+        },
+        {
+          "name": "Schema - Array Item Type Changed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Playlist:\\n      type: object\\n      properties:\\n        tags:\\n          type: array\\n          items:\\n            type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    Playlist:\\n      type: object\\n      properties:\\n        tags:\\n          type: array\\n          items:\\n            type: integer\"\n}"
+            },
+            "description": "Changes Playlist.tags array items from string to integer — expect ARRAY_ITEM_TYPE_CHANGED."
+          }
+        },
+        {
+          "name": "Schema - Mixed Changes (All Types)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      required:\\n        - id\\n      properties:\\n        id:\\n          type: string\\n        age:\\n          type: string\\n        role:\\n          type: string\\n          enum:\\n            - ADMIN\\n            - USER\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\\n            zip:\\n              type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths: {}\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        age:\\n          type: integer\\n        email:\\n          type: string\\n        role:\\n          type: string\\n          enum:\\n            - ADMIN\\n            - USER\\n            - GUEST\\n        address:\\n          type: object\\n          properties:\\n            street:\\n              type: string\\n            city:\\n              type: string\"\n}"
+            },
+            "description": "Combines multiple schema changes: FIELD_ADDED (email), FIELD_TYPE_CHANGED (age), FIELD_REQUIRED_CHANGED (id), ENUM_VALUE_ADDED (GUEST), OBJECT_PROPERTY_ADDED (address.city), OBJECT_PROPERTY_REMOVED (address.zip)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Request/Response Analysis",
+      "item": [
+        {
+          "name": "Impact - Direct Request Body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        email:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.email — expect schemaImpacts[User].impactedOperations to include POST /users as REQUEST_BODY."
+          }
+        },
+        {
+          "name": "Impact - Direct Response Body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        role:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.role — expect schemaImpacts[User].impactedOperations to include GET /users/{id} as RESPONSE_BODY."
+          }
+        },
+        {
+          "name": "Impact - Same Schema in Request and Response",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users/{id}:\\n    put:\\n      summary: Update user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users/{id}:\\n    put:\\n      summary: Update user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        displayName:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.displayName — PUT /users/{id} uses User in both request and response. Expect two impactedOperations entries: one REQUEST_BODY and one RESPONSE_BODY."
+          }
+        },
+        {
+          "name": "Impact - Nested Schema Reference (Transitive)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateUserRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateUserRequest:\\n      type: object\\n      properties:\\n        user:\\n          $ref: '#/components/schemas/User'\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        address:\\n          $ref: '#/components/schemas/Address'\\n    Address:\\n      type: object\\n      properties:\\n        city:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateUserRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateUserRequest:\\n      type: object\\n      properties:\\n        user:\\n          $ref: '#/components/schemas/User'\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        address:\\n          $ref: '#/components/schemas/Address'\\n    Address:\\n      type: object\\n      properties:\\n        city:\\n          type: string\\n        zip:\\n          type: string\"\n}"
+            },
+            "description": "Adds Address.zip. Chain: CreateUserRequest → User → Address. Expect POST /users as REQUEST_BODY in schemaImpacts for Address, because Address change propagates transitively through User to CreateUserRequest."
+          }
+        },
+        {
+          "name": "Impact - Multiple Endpoints Same Schema",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: List users\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/User'\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: List users\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/User'\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        status:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.status — both GET /users (array) and GET /users/{id} use User in responses. Expect two RESPONSE_BODY entries in schemaImpacts."
+          }
+        },
+        {
+          "name": "Impact - Orphan Schema (No Operation Usages)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /ping:\\n    get:\\n      summary: Ping\\n      responses:\\n        '200':\\n          description: OK\\ncomponents:\\n  schemas:\\n    Orphan:\\n      type: object\\n      properties:\\n        value:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /ping:\\n    get:\\n      summary: Ping\\n      responses:\\n        '200':\\n          description: OK\\ncomponents:\\n  schemas:\\n    Orphan:\\n      type: object\\n      properties:\\n        value:\\n          type: string\\n        extra:\\n          type: integer\"\n}"
+            },
+            "description": "Adds Orphan.extra — no operation references Orphan in request or response bodies. Expect schemaImpacts entry with empty impactedOperations array."
+          }
+        },
+        {
+          "name": "Impact - Full Platform Example (Rich Spec)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: E-Commerce API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\n    post:\\n      summary: Create product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateProductRequest'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\n  /products/{id}:\\n    get:\\n      summary: Get product\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\n    put:\\n      summary: Update product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/Product'\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      required:\\n        - id\\n        - name\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\\n        price:\\n          type: number\\n        category:\\n          $ref: '#/components/schemas/Category'\\n    CreateProductRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        price:\\n          type: number\\n        category:\\n          $ref: '#/components/schemas/Category'\\n    Category:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: E-Commerce API\\n  version: 2.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\n    post:\\n      summary: Create product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateProductRequest'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\n  /products/{id}:\\n    get:\\n      summary: Get product\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\n    put:\\n      summary: Update product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/Product'\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\\n        price:\\n          type: string\\n        category:\\n          $ref: '#/components/schemas/Category'\\n    CreateProductRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        price:\\n          type: number\\n        category:\\n          $ref: '#/components/schemas/Category'\\n    Category:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\\n        slug:\\n          type: string\"\n}"
+            },
+            "description": "E-Commerce API: Category.slug added (FIELD_ADDED), Product.price changed number→string (FIELD_TYPE_CHANGED), Product required fields removed (FIELD_REQUIRED_CHANGED). Category change propagates transitively to Product and CreateProductRequest operations. Expect schemaImpacts covering GET/POST /products and GET/PUT /products/{id}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analyze Change",
+      "item": [
+        {
+          "name": "Breaking - Endpoint Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      responses:\\n        '200':\\n          description: OK\\n  /legacy:\\n    get:\\n      summary: Legacy endpoint\\n      responses:\\n        '200':\\n          description: OK\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Removes /legacy endpoint — triggers ENDPOINT_REMOVED breaking change."
+          }
+        },
+        {
+          "name": "Breaking - Method Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      responses:\\n        '200':\\n          description: OK\\n    post:\\n      summary: Create product\\n      responses:\\n        '201':\\n          description: Created\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Removes POST /products — triggers METHOD_REMOVED breaking change."
+          }
+        },
+        {
+          "name": "Breaking - Parameter Removed",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "Removes 'page' query parameter — triggers PARAMETER_REMOVED breaking change."
+          }
+        },
+        {
+          "name": "Breaking - Parameter Optional to Required",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: true\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "Changes 'filter' from optional to required — triggers PARAMETER_REQUIRED_CHANGED breaking change."
+          }
+        },
+        {
+          "name": "Breaking - Parameter Required to Optional (non-breaking)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: true\\n          schema:\\n            type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "Changes 'filter' from required to optional — diff detected but NOT a breaking change."
+          }
+        },
+        {
+          "name": "Breaking - Parameter Type Changed (HIGH)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "Changes 'page' type from integer to string — triggers PARAMETER_TYPE_CHANGED with HIGH severity."
+          }
+        },
+        {
+          "name": "Non-Breaking - Endpoint and Parameter Added",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      responses:\\n        '200':\\n          description: OK\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n      responses:\\n        '200':\\n          description: OK\\n  /orders:\\n    get:\\n      summary: Get orders\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Adds /orders endpoint and optional 'filter' parameter — no breaking changes expected."
+          }
+        },
+        {
+          "name": "All Breaking Changes Combined",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: integer\\n  /legacy:\\n    get:\\n      summary: Legacy endpoint\\n      responses:\\n        '200':\\n          description: OK\\n  /products:\\n    get:\\n      summary: Get products\\n      responses:\\n        '200':\\n          description: OK\\n    post:\\n      summary: Create product\\n      responses:\\n        '201':\\n          description: Created\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: true\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n  /products:\\n    get:\\n      summary: Get products\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Triggers all breaking change types: ENDPOINT_REMOVED, METHOD_REMOVED, PARAMETER_REQUIRED_CHANGED (optional->required), PARAMETER_TYPE_CHANGED."
+          }
+        },
+        {
+          "name": "Validation Error - Empty Spec",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"\",\n  \"newSpec\": \"\"\n}"
+            },
+            "description": "Sends blank specs — should return a 400 validation error."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Endpoint Impact Summary",
+      "item": [
+        {
+          "name": "Endpoint Impact - Request Body Only (LOW risk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 1.0.0\\npaths:\\n  /items:\\n    post:\\n      summary: Create item\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateItemRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateItemRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 2.0.0\\npaths:\\n  /items:\\n    post:\\n      summary: Create item\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateItemRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateItemRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        description:\\n          type: string\"\n}"
+            },
+            "description": "Adds CreateItemRequest.description (FIELD_ADDED). POST /items uses it only in requestBody. Expect endpointImpacts[POST /items].requestImpacts=[{FIELD_ADDED, description}], responseImpacts=[], riskLevel=LOW."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Response Only (LOW risk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Order'\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        total:\\n          type: number\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Order'\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        total:\\n          type: number\\n        status:\\n          type: string\"\n}"
+            },
+            "description": "Adds Order.status (FIELD_ADDED). GET /orders uses Order only in response. Expect endpointImpacts[GET /orders].requestImpacts=[], responseImpacts=[{FIELD_ADDED, status}], riskLevel=LOW."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Both Request and Response",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Users API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Users API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    post:\\n      summary: Create user\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/User'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        email:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.email (FIELD_ADDED). POST /users references User in both requestBody and response. Expect endpointImpacts[POST /users] with both requestImpacts and responseImpacts populated, riskLevel=LOW."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Breaking Change (HIGH risk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      parameters:\\n        - name: status\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n      responses:\\n        '200':\\n          description: OK\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Removes 'status' query parameter from GET /orders (PARAMETER_REMOVED breaking change). Expect endpointImpacts[GET /orders].breakingChanges=[PARAMETER_REMOVED], riskLevel=HIGH."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Governance Issues",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      responses:\\n        '200':\\n          description: OK\\n    post:\\n      responses:\\n        '201':\\n          description: Created\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      responses:\\n        '200':\\n          description: OK\\n    post:\\n      responses:\\n        '201':\\n          description: Created\"\n}"
+            },
+            "description": "GET /products missing description; POST /products missing both summary and description. Governance rules fire on newSpec. Expect endpointImpacts with governanceIssues on both endpoints, riskLevel=LOW (no breaking changes or high-risk schema changes)."
+          }
+        },
+        {
+          "name": "Endpoint Impact - HIGH Risk from Schema (FIELD_TYPE_CHANGED)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 1.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: List items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Item'\\ncomponents:\\n  schemas:\\n    Item:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: number\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 2.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: List items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Item'\\ncomponents:\\n  schemas:\\n    Item:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: string\"\n}"
+            },
+            "description": "Item.price changed number→string (FIELD_TYPE_CHANGED). No parameters removed so breakingChanges=[]. Expect endpointImpacts[GET /items].responseImpacts=[{FIELD_TYPE_CHANGED, price}], riskLevel=HIGH because FIELD_TYPE_CHANGED is a HIGH_RISK_CHANGE_TYPE."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Multiple Endpoints Same Schema",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Users API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: List users\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/User'\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Users API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: List users\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/User'\\n  /users/{id}:\\n    get:\\n      summary: Get user\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/User'\\ncomponents:\\n  schemas:\\n    User:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        status:\\n          type: string\"\n}"
+            },
+            "description": "Adds User.status (FIELD_ADDED). User is referenced in responses of both GET /users (array) and GET /users/{id}. Expect endpointImpacts with 2 entries — one per endpoint — each with responseImpacts=[{FIELD_ADDED, status}], riskLevel=LOW."
+          }
+        },
+        {
+          "name": "Endpoint Impact - Combined (Schema + Breaking + Governance)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: E-Commerce API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      description: Returns all products\\n      parameters:\\n        - name: category\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\n    post:\\n      summary: Create product\\n      description: Creates a new product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/Product'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\\n        price:\\n          type: number\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: E-Commerce API\\n  version: 2.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      description: Returns all products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\n    post:\\n      summary: Create product\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/Product'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        name:\\n          type: string\\n        price:\\n          type: string\"\n}"
+            },
+            "description": "Three simultaneous changes: (1) PARAMETER_REMOVED — 'category' removed from GET /products → breakingChanges HIGH; (2) FIELD_TYPE_CHANGED — Product.price number→string → schema risk HIGH on both GET and POST /products; (3) POST /products description removed → governance MISSING_OPERATION_DESCRIPTION. Expect 2 endpointImpacts entries both at riskLevel=HIGH."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suggestion Service v2",
+      "item": [
+        {
+          "name": "Suggestions - Breaking Change (CONSIDER_VERSION_BUMP + REVIEW_RELEASE_RISK)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      description: Returns all orders\\n      parameters:\\n        - name: status\\n          in: query\\n          required: false\\n          description: Filter by order status\\n          schema:\\n            type: string\\n      responses:\\n        '200':\\n          description: OK\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      description: Returns all orders\\n      responses:\\n        '200':\\n          description: OK\"\n}"
+            },
+            "description": "Removes 'status' query parameter (PARAMETER_REMOVED breaking change). Expect suggestions: CONSIDER_VERSION_BUMP (scope=API, priority=HIGH), VALIDATE_IMPACTED_CONSUMERS (scope=API), REVIEW_RELEASE_RISK (scope=API, because riskSummary.riskLevel=HIGH), REVIEW_REQUEST_COMPATIBILITY (scope=ENDPOINT, path=/orders, method=GET)."
+          }
+        },
+        {
+          "name": "Suggestions - HIGH Risk Schema Only (CONSIDER_VERSION_BUMP, no REVIEW_RELEASE_RISK)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 1.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: List items\\n      description: Returns all items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Item'\\ncomponents:\\n  schemas:\\n    Item:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: number\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 2.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: List items\\n      description: Returns all items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Item'\\ncomponents:\\n  schemas:\\n    Item:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: string\"\n}"
+            },
+            "description": "Item.price changed number→string (FIELD_TYPE_CHANGED). No parameters removed so breakingChanges=[]. RiskClassificationService sets riskLevel=LOW (only breaking changes drive riskLevel). Expect CONSIDER_VERSION_BUMP (fires because HIGH-risk endpoint exists) and REVIEW_RESPONSE_COMPATIBILITY (scope=ENDPOINT), but NOT REVIEW_RELEASE_RISK (riskLevel=LOW)."
+          }
+        },
+        {
+          "name": "Suggestions - Documentation Issues (COMPLETE_API_DOCUMENTATION)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    post:\\n      summary: Create product\\n      description: Creates a new product\\n      responses:\\n        '201':\\n          description: Created\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    post:\\n      responses:\\n        '201':\\n          description: Created\"\n}"
+            },
+            "description": "New spec drops summary and description from POST /products. Expect API-level: COMPLETE_API_DOCUMENTATION (scope=API). Expect endpoint-level: ADD_OPERATION_DESCRIPTION (scope=ENDPOINT, path=/products, method=POST) and ADD_OPERATION_SUMMARY (scope=ENDPOINT, path=/products, method=POST)."
+          }
+        },
+        {
+          "name": "Suggestions - Request Compatibility (REVIEW_REQUEST_COMPATIBILITY)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    post:\\n      summary: Create order\\n      description: Creates a new order\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateOrderRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateOrderRequest:\\n      type: object\\n      properties:\\n        quantity:\\n          type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    post:\\n      summary: Create order\\n      description: Creates a new order\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateOrderRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateOrderRequest:\\n      type: object\\n      properties:\\n        quantity:\\n          type: string\"\n}"
+            },
+            "description": "CreateOrderRequest.quantity changed integer→string (FIELD_TYPE_CHANGED). Used only in POST /orders requestBody. Expect REVIEW_REQUEST_COMPATIBILITY (scope=ENDPOINT, path=/orders, method=POST). No REVIEW_RESPONSE_COMPATIBILITY since schema is not in any response."
+          }
+        },
+        {
+          "name": "Suggestions - Response Compatibility (REVIEW_RESPONSE_COMPATIBILITY)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 1.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      description: Returns all products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: number\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Products API\\n  version: 2.0.0\\npaths:\\n  /products:\\n    get:\\n      summary: List products\\n      description: Returns all products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Product'\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        price:\\n          type: string\"\n}"
+            },
+            "description": "Product.price changed number→string (FIELD_TYPE_CHANGED). Used only in GET /products response. Expect REVIEW_RESPONSE_COMPATIBILITY (scope=ENDPOINT, path=/products, method=GET). No REVIEW_REQUEST_COMPATIBILITY since schema is not in any requestBody."
+          }
+        },
+        {
+          "name": "Suggestions - Combined (API-level + Endpoint-level Coexist)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      description: Returns all orders\\n      parameters:\\n        - name: status\\n          in: query\\n          required: false\\n          description: Filter by status\\n          schema:\\n            type: string\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Order'\\n    post:\\n      summary: Create order\\n      description: Creates an order\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateOrderRequest'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Order'\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        amount:\\n          type: number\\n    CreateOrderRequest:\\n      type: object\\n      properties:\\n        customerId:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Orders API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: List orders\\n      description: Returns all orders\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: array\\n                items:\\n                  $ref: '#/components/schemas/Order'\\n    post:\\n      summary: Create order\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateOrderRequest'\\n      responses:\\n        '201':\\n          description: Created\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Order'\\ncomponents:\\n  schemas:\\n    Order:\\n      type: object\\n      properties:\\n        id:\\n          type: string\\n        amount:\\n          type: string\\n    CreateOrderRequest:\\n      type: object\\n      properties:\\n        customerId:\\n          type: string\"\n}"
+            },
+            "description": "Three simultaneous changes: (1) PARAMETER_REMOVED — 'status' removed from GET /orders → breaking change; (2) FIELD_TYPE_CHANGED — Order.amount number→string → HIGH schema risk on both GET and POST /orders responses; (3) POST /orders drops description → MISSING_OPERATION_DESCRIPTION governance issue. Expect API-level: CONSIDER_VERSION_BUMP, VALIDATE_IMPACTED_CONSUMERS, REVIEW_RELEASE_RISK, COMPLETE_API_DOCUMENTATION. Expect endpoint-level: REVIEW_REQUEST_COMPATIBILITY (GET /orders), REVIEW_RESPONSE_COMPATIBILITY (GET and POST /orders), ADD_OPERATION_DESCRIPTION (POST /orders)."
+          }
+        },
+        {
+          "name": "Suggestions - Clean Change Set (No Suggestions)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/analyze-change",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "analyze-change"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 1.0.0\\npaths:\\n  /items:\\n    post:\\n      summary: Create item\\n      description: Creates a new item in the catalog\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateItemRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateItemRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Items API\\n  version: 2.0.0\\npaths:\\n  /items:\\n    post:\\n      summary: Create item\\n      description: Creates a new item in the catalog\\n      requestBody:\\n        required: true\\n        content:\\n          application/json:\\n            schema:\\n              $ref: '#/components/schemas/CreateItemRequest'\\n      responses:\\n        '201':\\n          description: Created\\ncomponents:\\n  schemas:\\n    CreateItemRequest:\\n      type: object\\n      properties:\\n        name:\\n          type: string\\n        notes:\\n          type: string\"\n}"
+            },
+            "description": "Adds CreateItemRequest.notes (FIELD_ADDED). Fully documented spec (summary + description on endpoint). No breaking changes, no governance issues, LOW risk. Expect suggestions=[] — none of the v2 rules fire because FIELD_ADDED is not a compat-risk change type and riskLevel=LOW."
+          }
+        }
+      ]
+    },
+    {
+      "name": "CI/CD Integration",
+      "item": [
+        {
+          "name": "CI/CD - PASS (Clean Change)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: Get items\\n      description: Returns a list of items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: object\\n                properties:\\n                  name:\\n                    type: string\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /items:\\n    get:\\n      summary: Get items\\n      description: Returns a list of items\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                type: object\\n                properties:\\n                  name:\\n                    type: string\\n                  notes:\\n                    type: string\"\n}"
+            },
+            "description": "FIELD_ADDED only. Fully documented spec — no breaking changes, no governance issues, LOW risk. Expect pipelineDecision.status=PASS, pipelineDecision.reasons=[]."
+          }
+        },
+        {
+          "name": "CI/CD - FAIL (Breaking Changes)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: Get orders\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: Get orders\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "PARAMETER_REMOVED on GET /orders. Expect pipelineDecision.status=FAIL, reasons includes 'Breaking changes detected', analysisSummary.breakingChangeCount=1."
+          }
+        },
+        {
+          "name": "CI/CD - FAIL (Overall HIGH Risk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: Get orders\\n      parameters:\\n        - name: page\\n          in: query\\n          required: false\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /orders:\\n    get:\\n      summary: Get orders\"\n}"
+            },
+            "description": "PARAMETER_REMOVED causes breaking change and riskLevel=HIGH. Expect pipelineDecision.status=FAIL, reasons includes 'Overall API risk classified as HIGH', analysisSummary.overallRiskLevel=HIGH."
+          }
+        },
+        {
+          "name": "CI/CD - FAIL (HIGH Risk Endpoint, No Breaking Change)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: integer\\n        price:\\n          type: number\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      description: Returns a list of products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: integer\\n        price:\\n          type: string\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      description: Returns a list of products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\"\n}"
+            },
+            "description": "FIELD_TYPE_CHANGED on Product.price (number→string) via $ref. No breaking changes — riskLevel=LOW. But highRiskEndpointCount=1 → FAIL. Expect pipelineDecision.reasons has exactly 1 entry: 'One or more endpoints are classified as HIGH risk'."
+          }
+        },
+        {
+          "name": "CI/CD - Analysis Summary Counts",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          description: Page number\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "PARAMETER_REMOVED on GET /users (page). No op description. filter has no description. Expect: analysisSummary.breakingChangeCount=1, governanceIssueCount=2, highRiskEndpointCount=1, endpointImpactCount=1, hasBreakingChanges=true, overallRiskLevel=HIGH, suggestionCount=7."
+          }
+        },
+        {
+          "name": "CI/CD - Markdown Structure",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          description: Page number\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "Same PARAMETER_REMOVED scenario. Verify markdownSummary contains all structural sections: # APIGuard Analysis Summary, ## Pipeline Decision, ## Overall Risk, ## Breaking Changes, ## Governance Issues, ## Endpoint Impact, ## Suggested Actions, ## High-Risk Endpoints."
+          }
+        },
+        {
+          "name": "CI/CD - Markdown High-Risk Endpoints",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: integer\\n        price:\\n          type: number\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      description: Returns a list of products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\ncomponents:\\n  schemas:\\n    Product:\\n      type: object\\n      properties:\\n        id:\\n          type: integer\\n        price:\\n          type: string\\npaths:\\n  /products:\\n    get:\\n      summary: Get products\\n      description: Returns a list of products\\n      responses:\\n        '200':\\n          description: OK\\n          content:\\n            application/json:\\n              schema:\\n                $ref: '#/components/schemas/Product'\"\n}"
+            },
+            "description": "FIELD_TYPE_CHANGED on Product.price. GET /products is HIGH risk. Verify markdownSummary contains '## High-Risk Endpoints' and '* GET /products'."
+          }
+        },
+        {
+          "name": "CI/CD - Reasons Deduplicated (All 3 Fail Conditions)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/ci-analyze",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "v1", "ci-analyze"]
+            },
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"oldSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 1.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\\n        - name: page\\n          in: query\\n          required: false\\n          description: Page number\\n          schema:\\n            type: integer\",\n  \"newSpec\": \"openapi: 3.0.0\\ninfo:\\n  title: Test API\\n  version: 2.0.0\\npaths:\\n  /users:\\n    get:\\n      summary: Get users\\n      parameters:\\n        - name: filter\\n          in: query\\n          required: false\\n          schema:\\n            type: string\"\n}"
+            },
+            "description": "All 3 FAIL conditions active: breakingChanges present (PARAMETER_REMOVED), overallRiskLevel=HIGH, highRiskEndpointCount=1. Expect pipelineDecision.status=FAIL and exactly 3 distinct reasons: 'Breaking changes detected', 'Overall API risk classified as HIGH', 'One or more endpoints are classified as HIGH risk'."
+          }
+        }
+      ]
+    }
+  ]
+}

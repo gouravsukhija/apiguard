@@ -1,0 +1,13 @@
+**/.git
+**/.env*
+**/node_modules
+**/.next
+**/target
+**/*.tsbuildinfo
+**/*.log
+**/.claude
+**/.vscode
+**/.idea
+apiguard-output/
+report*.html
+analysis.json

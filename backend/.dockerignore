@@ -1,0 +1,14 @@
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+.git/
+.gitignore
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
