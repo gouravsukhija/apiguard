@@ -17,7 +17,7 @@ const features = [
     Icon: ShieldCheck,
     title: 'Governance Validation',
     description:
-      'Validate API specifications against organizational standards: descriptions, summaries, and naming rules.',
+      'Find missing operation summaries, operation descriptions and parameter descriptions.',
   },
   {
     Icon: Activity,

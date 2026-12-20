@@ -49,7 +49,7 @@ export default function SourceDiffPage() {
           APIGuard
         </Link>
         <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-          API Evolution Intelligence
+          API Change Intelligence
         </span>
         <Link
           href="/demo"

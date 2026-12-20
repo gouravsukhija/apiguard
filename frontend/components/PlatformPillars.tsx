@@ -11,7 +11,7 @@ const pillars = [
     icon: ShieldCheck,
     title: 'Govern',
     description:
-      'Enforce API standards through governance validation and policy checks.',
+      'Check for missing operation summaries and operation or parameter descriptions.',
   },
   {
     icon: TrendingUp,

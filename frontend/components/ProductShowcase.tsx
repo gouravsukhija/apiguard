@@ -55,7 +55,7 @@ export default function ProductShowcase() {
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            See API Evolution Intelligence in Action
+            See API Change Intelligence in Action
           </h2>
           <p className="mt-2 text-gray-500 dark:text-gray-400 text-sm max-w-xl mx-auto">
             Risk classification, breaking change detection, governance findings, and

@@ -25,6 +25,9 @@ const rendered = report('--old', spec, '--new', spec);
 assert.equal(rendered.status, 0, rendered.stderr);
 const html = readFileSync(output, 'utf8');
 assert.ok(!html.includes(marker));
+const nonce = html.match(/script-src 'nonce-([^']+)'/);
+assert.ok(nonce && html.includes('<script nonce="' + nonce[1] + '">'));
+assert.equal(html.match(/<script\b/g)?.length, 1);
 assert.ok(html.includes('&lt;b&gt;untrusted &amp; text&lt;/b&gt;'));
 for (const text of ['Deployment Blocked', 'Recommended Fixes', 'Old Specification', 'New Specification']) {
   assert.ok(html.includes(text), text);

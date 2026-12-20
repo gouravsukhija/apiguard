@@ -3,12 +3,12 @@ package com.apiguard.cli;
 import com.apiguard.dto.AnalyzeRequest;
 import com.apiguard.dto.CiCdAnalysisResultDto;
 import com.apiguard.service.CiCdAnalysisService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.apiguard.service.SpecReader;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
-import com.apiguard.service.SpecReader;
 import java.nio.file.Path;
 
 @Component

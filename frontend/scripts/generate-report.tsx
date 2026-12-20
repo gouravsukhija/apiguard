@@ -16,6 +16,7 @@
  *   --output  Output HTML path (default: apiguard-report.html relative to CWD)
  */
 
+import { randomBytes } from 'node:crypto';
 import { statSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,6 +92,9 @@ const { pipelineDecision: gate, analysisSummary: totals, analyzeResponse: data }
 if (!gate || !['PASS', 'FAIL'].includes(gate.status) || !Array.isArray(gate.reasons)
     || !gate.reasons.every((reason) => typeof reason === 'string')
     || !totals || !data || !['LOW', 'HIGH'].includes(totals.overallRiskLevel)
+    || ![data.breakingChanges, data.governanceIssues, data.endpointImpacts, data.suggestions].every(Array.isArray)
+    || !data.riskSummary || totals.hasBreakingChanges !== (totals.breakingChangeCount > 0)
+    || totals.hasBreakingChanges !== data.riskSummary.hasBreakingChanges
     || totals.breakingChangeCount !== data.breakingChanges.length
     || totals.governanceIssueCount !== data.governanceIssues.length
     || totals.endpointImpactCount !== data.endpointImpacts.length
@@ -166,10 +170,11 @@ async function main() {
       ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800'
       : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800';
 
+  const nonce = randomBytes(18).toString('base64');
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APIGuard Report — ${decision}</title>
@@ -201,7 +206,7 @@ ${cssResult.css}
     </div>
     ${reportHtml}
   </main>
-  <script>
+  <script nonce="${nonce}">
     (function(){
       document.addEventListener('click',function(e){
         // Expand/collapse panels

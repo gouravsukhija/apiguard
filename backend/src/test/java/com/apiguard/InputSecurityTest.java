@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -51,7 +51,7 @@ class InputSecurityTest {
     @Test
     void rejectsOversizeEnvelopeBeforeConversion() throws Exception {
         mvc.perform(post("/api/v1/ci-analyze").contentType(MediaType.APPLICATION_JSON)
-                .content(" ".repeat(6 * 1024 * 1024 + 1))).andExpect(status().isPayloadTooLarge());
+                .content(" ".repeat(6 * 1024 * 1024 + 1))).andExpect(status().is(413));
     }
 
     @Test

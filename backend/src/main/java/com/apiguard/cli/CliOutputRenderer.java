@@ -3,8 +3,8 @@ package com.apiguard.cli;
 import com.apiguard.dto.AnalysisSummaryDto;
 import com.apiguard.dto.CiCdAnalysisResultDto;
 import com.apiguard.dto.PipelineDecisionDto;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -42,7 +42,7 @@ public class CliOutputRenderer {
     public String renderJson(CiCdAnalysisResultDto result, ObjectMapper objectMapper) {
         try {
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(result);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Failed to serialize result as JSON", e);
         }
     }

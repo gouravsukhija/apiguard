@@ -35,6 +35,11 @@ export default function DemoPage() {
       setErrorMsg('Both specifications are required. Please paste or upload your OpenAPI specs.');
       return;
     }
+    if ([oldSpec, newSpec].some(spec => new Blob([spec]).size > 2 * 1024 * 1024)) {
+      setStatus('error');
+      setErrorMsg('Each specification must be 2 MiB or smaller.');
+      return;
+    }
     setStatus('loading');
     setResult(null);
     setErrorMsg('');
@@ -77,7 +82,7 @@ export default function DemoPage() {
         >
           APIGuard
         </Link>
-        <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">API Evolution Intelligence</span>
+        <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">API Change Intelligence</span>
         <Link
           href="/"
           className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
@@ -93,7 +98,7 @@ export default function DemoPage() {
         {/* Page header */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">API Evolution Analysis</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">API Change Analysis</h1>
             <p className="mt-1 text-gray-500 dark:text-gray-400 text-sm">
               Compare two OpenAPI specifications to detect breaking changes, governance violations, and deployment risks.
             </p>

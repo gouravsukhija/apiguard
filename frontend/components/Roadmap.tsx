@@ -3,15 +3,16 @@ const current = [
   'Breaking Change Detection',
   'Governance Validation',
   'Risk Classification',
-  'Recommendations',
+  'Schema and endpoint impact',
+  'CI reports and recommendations',
 ];
 
-const upcoming = [
-  'Schema Diffing',
-  'Request / Response Analysis',
-  'CI/CD Integration',
-  'AI-Assisted API Evolution',
-  'Organization Governance',
+const manualReview = [
+  'Authentication and authorization changes',
+  'Inline request and response schemas',
+  'Constraint and media type changes',
+  'OpenAPI 3.1 and external references',
+  'Actual runtime consumer usage',
 ];
 
 function CheckIcon() {
@@ -37,9 +38,9 @@ export default function Roadmap() {
     <section className="py-16 px-6 bg-gray-50 dark:bg-gray-900/50 border-y border-gray-100 dark:border-gray-800">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-10">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Roadmap</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Coverage</h2>
           <p className="mt-2.5 text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto">
-            Where APIGuard is today and where it is headed.
+            What the engine checks and what still needs your review.
           </p>
         </div>
 
@@ -66,14 +67,14 @@ export default function Roadmap() {
           <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
             <div className="flex items-center gap-2 mb-5">
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
-                Planned
+                Manual
               </span>
               <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                Upcoming
+                Review separately
               </h3>
             </div>
             <ul className="flex flex-col gap-3">
-              {upcoming.map((item) => (
+              {manualReview.map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
                   <ClockIcon />
                   {item}

@@ -22,7 +22,7 @@ export default function NavBar() {
             onClick={scrollToEarlyAccess}
             className="hidden sm:block text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors font-medium"
           >
-            Early Access
+            Get Started
           </button>
           <Link
             href="/demo"

@@ -19,11 +19,18 @@ interface SpecInputProps {
 }
 
 function SpecInput({ label, value, onChange }: SpecInputProps) {
+  const [fileError, setFileError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError('Choose a file up to 2 MiB.');
+      e.target.value = '';
+      return;
+    }
+    setFileError('');
     const reader = new FileReader();
     reader.onload = (ev) => onChange((ev.target?.result as string) ?? '');
     reader.readAsText(file);
@@ -49,7 +56,9 @@ function SpecInput({ label, value, onChange }: SpecInputProps) {
           onChange={handleFile}
         />
       </div>
+      {fileError && <p role="alert" className="text-sm text-red-600">{fileError}</p>}
       <textarea
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={`Paste ${label.toLowerCase()} here (YAML or JSON)…`}
@@ -188,7 +197,7 @@ export default function DemoForm({ onAnalyze, isLoading, collapsed, onExpand }: 
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
           )}
-          {isLoading ? 'Analyzing…' : 'Analyze API Evolution'}
+          {isLoading ? 'Analyzing…' : 'Analyze API Change'}
         </button>
       </div>
     </form>

@@ -29,7 +29,7 @@ export default function Hero() {
 
       <div className="relative max-w-3xl mx-auto text-center">
         <div className="inline-flex items-center bg-blue-50 border border-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full mb-5 tracking-wide uppercase">
-          API Evolution Intelligence Platform
+          API Change Intelligence Platform
         </div>
 
         <h1 className="text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-4">
@@ -37,7 +37,7 @@ export default function Hero() {
         </h1>
 
         <p className="text-base text-gray-500 leading-relaxed max-w-xl mx-auto mb-8">
-          Analyze API changes, detect compatibility risks, enforce governance standards,
+          Analyze API changes, detect compatibility risks, check API documentation,
           and receive actionable recommendations before deployment.
         </p>
 
@@ -52,7 +52,7 @@ export default function Hero() {
             onClick={scrollToEarlyAccess}
             className="inline-flex items-center justify-center px-6 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition-colors"
           >
-            Request Early Access
+            Get Started
           </button>
         </div>
 

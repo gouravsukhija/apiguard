@@ -35,121 +35,36 @@ External references are not resolved. Authentication, inline body comparisons,
 constraints, content negotiation, enum widening and OpenAPI 3.1 semantics need
 separate review. Parsing is not full specification validation.
 
-## CLI Usage
+## CLI
 
-APIGuard can be run as a CLI tool, making it suitable for direct use in CI/CD pipelines.
+Build from the repository root using `mvn -B -ntp -f backend/pom.xml package` with Java 21.
 
-### Command syntax
+~~~sh
+java -jar backend/target/apiguard-0.0.1-SNAPSHOT.jar analyze --old backend/specs/pass-old.yaml --new backend/specs/pass-new.yaml --output summary
+~~~
 
-```
-java -jar apiguard.jar analyze --old <path> --new <path> \
-  [--output summary|markdown|json] \
-  [--save-markdown <file>] \
-  [--save-json <file>]
-```
+Use `--output summary` (default), `--output markdown` or `--output json`. Use `--save-json FILE` and `--save-markdown FILE` independently of the console format. Output files must be new and their parent directories must exist. The exit codes are 0 for PASS, 1 for FAIL and 2 for input, execution or output errors.
 
-**Required:**
-- `--old` — path to the old OpenAPI spec file
-- `--new` — path to the new OpenAPI spec file
+## Local HTTP API
 
-**Optional:**
-- `--output` — output format printed to stdout (default: `summary`)
-  - `summary` — compact terminal-friendly summary
-  - `markdown` — full markdown analysis report
-  - `json` — full `CiCdAnalysisResultDto` as JSON
-- `--save-markdown <file>` — write markdown summary to the specified file
-- `--save-json <file>` — write full JSON result to the specified file
+Run the same JAR without arguments to listen on 127.0.0.1 port 8080. Requests are JSON objects with string fields `oldSpec` and `newSpec` containing the full documents. This example uses curl and jq from the repository root with the server running.
 
-### Output modes
+~~~sh
+jq -n --rawfile oldSpec backend/specs/pass-old.yaml --rawfile newSpec backend/specs/pass-new.yaml '{oldSpec:$oldSpec,newSpec:$newSpec}' | curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8080/api/v1/ci-analyze
+~~~
 
-**summary** (default):
-```
-APIGuard Analysis Summary
-Pipeline Decision: FAIL
-Reasons:
-* Breaking changes detected
-* Overall API risk classified as HIGH
-* One or more endpoints are classified as HIGH risk
-Overall Risk: HIGH
-Breaking Changes: 1
-Governance Issues: 2
-Impacted Endpoints: 1
-High-Risk Endpoints: 1
-Suggested Actions: 7
-```
+- `POST /api/v1/analyze-change` returns contract changes, schema and endpoint impact, governance, risk and recommendations.
+- `POST /api/v1/ci-analyze` adds the analysis summary, pipeline decision and Markdown. A successful HTTP response can contain a failed policy decision.
 
-**markdown** — prints the `markdownSummary` from the CI/CD analysis result.
+To run the optional demo, start the backend, then run `npm ci --ignore-scripts` and `npm run dev -- --hostname 127.0.0.1` in `frontend`. Open http://127.0.0.1:3000/demo. The demo stores inputs in session storage for the source viewer.
 
-**json** — prints the full `CiCdAnalysisResultDto` with `analyzeResponse`, `analysisSummary`, `pipelineDecision`, and `markdownSummary`.
+## Troubleshooting
 
-### Exit codes
-
-| Code | Meaning |
-|------|---------|
-| `0`  | PASS — no breaking changes or high-risk issues |
-| `1`  | FAIL — breaking changes or high-risk issues detected |
-| `2`  | Error — invalid arguments or file loading failure |
-
-### Example
-
-```bash
-java -jar apiguard.jar analyze --old specs/v1.yaml --new specs/v2.yaml --output summary
-echo "Exit: $?"
-```
-
----
-
-## Docker Usage
-
-Build the image:
-
-```bash
-docker build -t apiguard:latest .
-```
-
-Run analysis with mounted spec files:
-
-```bash
-docker run --rm \
-  -v $(pwd)/specs:/specs \
-  apiguard:latest \
-  analyze --old /specs/old.yaml --new /specs/new.yaml --output summary
-```
-
-Save output files:
-
-```bash
-docker run --rm \
-  -v $(pwd)/specs:/specs \
-  -v $(pwd)/reports:/reports \
-  apiguard:latest \
-  analyze --old /specs/old.yaml --new /specs/new.yaml \
-  --output markdown \
-  --save-markdown /reports/analysis.md \
-  --save-json /reports/analysis.json
-```
-
-Use the exit code in a CI script:
-
-```bash
-docker run --rm -v $(pwd)/specs:/specs apiguard:latest \
-  analyze --old /specs/old.yaml --new /specs/new.yaml
-if [ $? -ne 0 ]; then
-  echo "APIGuard: breaking changes or high-risk issues detected"
-  exit 1
-fi
-```
-
----
-
-## HTTP API
-
-When launched without the `analyze` command, APIGuard starts as a normal Spring Boot web application:
-
-```bash
-java -jar apiguard.jar
-```
-
-Endpoints:
-- `POST /api/v1/analyze-change` — full analysis response
-- `POST /api/v1/ci-analyze` — CI/CD analysis with pipeline decision and markdown summary
+| Symptom | Check |
+| --- | --- |
+| Java release 21 unsupported | Run `mvn -version` and point JAVA_HOME to JDK 21. |
+| CLI exits with 2 | Check input paths, encoding, required metadata, input limits and unused output filenames. |
+| HTTP 400 or 413 | Check the JSON envelope, 6 MiB request limit and 2 MiB limit per contract. |
+| Report rejects the input | Use a fresh full CI JSON result from this version. Provide both source paths or neither. |
+| Docker cannot write output | Bind a fresh directory writable by the runtime UID. See the [Docker guide](../docs/integration.md). |
+| Demo reports backend unavailable | Start the JAR without `analyze` and confirm the local server is on port 8080. |
