@@ -21,6 +21,7 @@ LABEL org.opencontainers.image.title="APIGuard" \
 WORKDIR /app
 COPY --from=java-builder /build/target/apiguard-*.jar apiguard.jar
 COPY --from=reporter /usr/local/bin/node /usr/local/bin/node
+RUN apk add --no-cache libstdc++
 COPY --from=reporter /report /report
 COPY LICENSE THIRD_PARTY.md ./
 COPY --chmod=755 backend/docker-entrypoint.sh .
