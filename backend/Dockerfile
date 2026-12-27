@@ -4,7 +4,7 @@ COPY backend/pom.xml .
 COPY backend/src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package
 
-FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS reporter
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS reporter
 WORKDIR /report
 COPY backend/report-runtime/package*.json ./
 RUN npm ci --ignore-scripts --no-fund --no-audit
